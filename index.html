@@ -112,6 +112,73 @@ footer{padding:36px 0 56px;border-top:1px solid var(--rule);color:var(--muted);f
   section>.wrap{grid-template-columns:1fr;gap:22px}
   .two{grid-template-columns:1fr;gap:28px}
 }
+
+/* nav active */
+header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--paper) 88%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+nav a.on{color:var(--ink);text-decoration:underline;text-decoration-color:var(--sun);text-decoration-thickness:2px}
+section{scroll-margin-top:64px}
+
+/* hero interaction */
+.plan-wrap{position:relative}
+.plan-hint{font-family:var(--head);font-size:.85rem;color:var(--muted);margin:6px 0 0;text-align:center}
+.plan .flood.live{animation:none;transition:stroke-width .25s ease}
+
+/* reveal */
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+
+/* works */
+.works-intro{margin:0 0 18px;max-width:38em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.chip{font-family:var(--head);font-weight:500;font-size:.9rem;padding:6px 14px;border-radius:999px;border:1.5px solid var(--rule);background:transparent;color:var(--muted);cursor:pointer}
+.chip:hover{border-color:var(--river);color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.chip:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.works{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.work{border:1px solid var(--rule);border-radius:6px;padding:20px 22px;background:color-mix(in srgb,var(--paper) 94%,var(--flood));transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.work:hover{transform:translateY(-3px);border-color:var(--river);box-shadow:0 10px 24px -18px rgba(0,0,0,.55)}
+.work[hidden]{display:none}
+.work .tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;padding:0;list-style:none}
+.work .tags li{font-family:var(--head);font-size:.78rem;font-weight:500;letter-spacing:.02em;color:var(--river);border:1px solid var(--rule);border-radius:3px;padding:1px 7px}
+.work p{margin:6px 0 0}
+.work .role{font-family:var(--head);font-size:.92rem;color:var(--muted);margin:0}
+.work .glyph{display:block;width:100%;height:auto;margin:0 0 14px}
+.glyph .g-ink{stroke:var(--ink);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.glyph .g-riv{stroke:var(--river);fill:none;stroke-width:2.2;stroke-linecap:round}
+.glyph .g-wat{fill:var(--flood)}
+.work details{margin-top:10px}
+.work summary{font-family:var(--head);font-weight:500;font-size:.92rem;color:var(--river);cursor:pointer}
+.work details p{color:var(--muted);font-size:1rem}
+
+/* featured interactive card */
+.work.feature{grid-column:1/-1;display:grid;grid-template-columns:1.15fr .85fr;gap:26px;align-items:center;padding:22px}
+.frame-box{border-radius:5px;background:var(--paper);border:1px solid var(--rule);padding:10px 10px 6px}
+.frame{width:100%;height:auto;display:block;touch-action:pan-y}
+.frame .ghost{stroke:var(--muted);opacity:.35;stroke-dasharray:4 4;fill:none}
+.frame .m{fill:none;stroke-linecap:round}
+.frame .ground{stroke:var(--muted);stroke-width:1.5}
+.frame .hatch{stroke:var(--muted);stroke-width:1;opacity:.6}
+.frame text{font-family:var(--head);font-size:12px;fill:var(--muted)}
+.cases{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.cases .chip{font-size:.82rem;padding:4px 11px}
+.lam{display:flex;align-items:center;gap:10px;font-family:var(--head);font-size:.88rem;color:var(--muted);margin:8px 2px 2px}
+.lam input{flex:1;accent-color:var(--river)}
+.lam output{min-width:3.2em;text-align:right;color:var(--ink)}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 18px}
+.read div{border-left:3px solid var(--rule);padding:2px 0 2px 10px}
+.read .k{display:block;font-family:var(--head);font-size:.8rem;color:var(--muted)}
+.read .v{display:block;font-family:var(--head);font-weight:700;font-size:1.02rem;font-variant-numeric:tabular-nums}
+.read .comp{border-color:#C2553B}
+.read .ten{border-color:var(--river)}
+.legend{font-family:var(--head);font-size:.8rem;color:var(--muted);margin:6px 2px 0}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin:0 5px 0 0;border-radius:2px}
+.legend i+span{margin-right:12px}
+
+@media (max-width:820px){
+  .works{grid-template-columns:1fr}
+  .work.feature{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -122,6 +189,7 @@ footer{padding:36px 0 56px;border-top:1px solid var(--rule);color:var(--muted);f
     <nav aria-label="Main">
       <ul>
         <li><a href="#research">Research</a></li>
+        <li><a href="#works">Works</a></li>
         <li><a href="#experience">Experience</a></li>
         <li><a href="#publications">Publications</a></li>
         <li><a href="#contact">Contact</a></li>
@@ -162,6 +230,7 @@ footer{padding:36px 0 56px;border-top:1px solid var(--rule);color:var(--muted);f
           <line x1="258" y1="246" x2="278" y2="246" stroke-width="3"/>
         </g>
       </svg>
+      <p class="plan-hint">Move over the map to raise the flood</p>
     </div>
   </div>
 
@@ -186,6 +255,106 @@ footer{padding:36px 0 56px;border-top:1px solid var(--rule);color:var(--muted);f
           <p>Exploring how satellite imagery can give smallholder farmers better information about the land they work.</p>
         </div>
         <p class="note">This is ongoing PhD work. Details will appear here as papers are published.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="works">
+    <div class="wrap">
+      <h2>Structural works</h2>
+      <div>
+        <p class="works-intro reveal">Bridges, buildings and drainage I have designed or led as a structural engineer in Tanzania. The first one is interactive: pick a load case and drag the slider to see how the frame takes the load.</p>
+        <div class="chips reveal" role="group" aria-label="Filter works">
+          <button class="chip" type="button" data-f="all" aria-pressed="true">All</button>
+          <button class="chip" type="button" data-f="steel" aria-pressed="false">Steel</button>
+          <button class="chip" type="button" data-f="bridges" aria-pressed="false">Bridges</button>
+          <button class="chip" type="button" data-f="buildings" aria-pressed="false">Buildings</button>
+          <button class="chip" type="button" data-f="drainage" aria-pressed="false">Drainage and hydrology</button>
+        </div>
+
+        <div class="works">
+          <article class="work feature reveal" data-tags="steel buildings">
+            <div class="frame-box">
+              <svg class="frame" id="frame" viewBox="0 0 440 300" role="img" aria-labelledby="fr-t fr-d">
+                <title id="fr-t">Steel canopy frame bending under load</title>
+                <desc id="fr-d">A main column and a raking column carry a long cantilever arm and a rafter. The drawn movement is exaggerated fifteen times.</desc>
+              </svg>
+              <div class="cases" role="group" aria-label="Load case" id="cases"></div>
+              <label class="lam">Load <input type="range" id="lam" min="0" max="100" value="100" aria-label="Load applied, percent of ultimate"><output id="lamv">100%</output></label>
+              <p class="legend"><i style="background:#C2553B"></i><span>compression</span><i style="background:var(--river)"></i><span>tension</span>movement shown &times;15</p>
+            </div>
+            <div>
+              <ul class="tags"><li>Steel</li><li>Interactive</li></ul>
+              <h3>Cantilevered steel canopy frame</h3>
+              <p class="role">Filling station, Dar es Salaam &middot; structural design</p>
+              <p id="case-note">The long arm swings down about the main column C1, so the raking column C2 has to hold the other side back.</p>
+              <div class="read" aria-live="polite">
+                <div class="comp" id="r1b"><span class="k">C1 main column</span><span class="v" id="r1">0 kN</span></div>
+                <div class="ten" id="r2b"><span class="k">C2 raking column</span><span class="v" id="r2">0 kN</span></div>
+                <div><span class="k">Arm tip deflection</span><span class="v" id="r3">0 mm</span></div>
+                <div><span class="k">C1 base moment</span><span class="v" id="r4">0 kNm</span></div>
+              </div>
+              <a class="btn primary" href="canopy-frame/">Open the full interactive model</a>
+            </div>
+          </article>
+
+          <article class="work reveal" data-tags="steel bridges">
+            <svg class="glyph" viewBox="0 0 320 90" aria-hidden="true">
+              <rect class="g-wat" x="0" y="66" width="320" height="24"/>
+              <path class="g-riv" d="M0 72 q20 -5 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0"/>
+              <path class="g-ink" d="M10 40 H310 M10 50 H310"/>
+              <path class="g-ink" d="M30 50 L30 74 M290 50 L290 74 M18 74 H42 M278 74 H302"/>
+              <path class="g-ink" d="M60 50 V40 M100 50 V40 M140 50 V40 M180 50 V40 M220 50 V40 M260 50 V40"/>
+            </svg>
+            <ul class="tags"><li>Bridges</li><li>Steel</li><li>Eurocodes</li></ul>
+            <h3>35 m composite steel bridge, Kigoma</h3>
+            <p class="role">TACTIC project, World Bank-funded &middot; structural engineer</p>
+            <p>Steel–concrete composite bridge designed to the Eurocodes, backed by flood and hydrologic analysis across several return periods.</p>
+            <details><summary>More</summary><p>With Selca Consult and SABA Engineering, November 2023 to January 2025.</p></details>
+          </article>
+
+          <article class="work reveal" data-tags="buildings">
+            <svg class="glyph" viewBox="0 0 320 90" aria-hidden="true">
+              <path class="g-ink" d="M20 82 H300"/>
+              <path class="g-ink" d="M40 82 V34 H280 V82"/>
+              <path class="g-ink" d="M30 34 Q160 4 290 34"/>
+              <path class="g-ink" d="M80 82 V52 H110 V82 M140 52 H180 V66 H140 Z M210 52 H240 V66 H210 Z"/>
+              <path class="g-riv" d="M40 46 H280"/>
+            </svg>
+            <ul class="tags"><li>Buildings</li><li>Concrete</li></ul>
+            <h3>Tanzania Football Federation sports centre</h3>
+            <p class="role">US$9M, FIFA-funded &middot; assistant team lead and structural engineer</p>
+            <p>Structural design of the centre's buildings: recovery and cooling rooms, gyms, food stalls and emergency access.</p>
+            <details><summary>More</summary><p>I was responsible for the building design and ran the minutes for all client and consultant meetings.</p></details>
+          </article>
+
+          <article class="work reveal" data-tags="drainage">
+            <svg class="glyph" viewBox="0 0 320 90" aria-hidden="true">
+              <path class="g-ink" d="M0 30 C80 26 120 46 200 42 S300 30 320 32"/>
+              <path class="g-ink" d="M0 50 C80 46 120 66 200 62 S300 50 320 52"/>
+              <rect class="g-wat" x="150" y="44" width="40" height="22" rx="11"/>
+              <circle class="g-ink" cx="170" cy="55" r="11"/>
+              <path class="g-riv" d="M170 0 V30 M170 80 V90"/>
+            </svg>
+            <ul class="tags"><li>Drainage and hydrology</li></ul>
+            <h3>Road drainage over 50 km, Kigoma</h3>
+            <p class="role">TACTIC project &middot; drainage engineer</p>
+            <p>Drainage design along more than 50 km of road, on the same project as the bridge.</p>
+          </article>
+
+          <article class="work reveal" data-tags="drainage">
+            <svg class="glyph" viewBox="0 0 320 90" aria-hidden="true">
+              <path class="g-ink" d="M10 52 H310"/>
+              <path class="g-ink" d="M10 40 L40 52 M310 40 L280 52"/>
+              <path class="g-riv" d="M10 62 H310" stroke-dasharray="8 7"/>
+              <path class="g-ink" d="M60 30 h20 M120 30 h20 M180 30 h20 M240 30 h20" stroke-dasharray="2 0"/>
+            </svg>
+            <ul class="tags"><li>Drainage and hydrology</li></ul>
+            <h3>1.58 km road upgrade, Dar es Salaam</h3>
+            <p class="role">Selca Consult &middot; team leader, drainage and hydrology</p>
+            <p>Led the drainage and hydrology design, flood risk assessments, material investigations and bills of quantities.</p>
+          </article>
+        </div>
       </div>
     </div>
   </section>
@@ -277,5 +446,107 @@ footer{padding:36px 0 56px;border-top:1px solid var(--rule);color:var(--muted);f
   <div class="wrap">London, UK. &copy; 2026 Raynard Tom Magehema.</div>
 </footer>
 
+<script>
+(function(){
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- canopy frame preview ---------- */
+  var D = {"n":[[10.0,0.0],[10.0,1.6],[10.0,3.2],[10.0,5.163],[9.49,0.0],[9.236,1.6],[8.982,3.2],[8.726,4.809],[8.38,7.09],[10.181,5.213],[10.681,5.352],[11.181,5.491],[11.693,5.633],[12.755,5.929],[13.062,6.014],[14.026,6.282],[14.796,6.496],[15.007,6.554],[6.25,7.605],[6.541,7.534],[7.319,7.346],[8.291,7.112],[9.002,6.94],[9.779,6.753],[10.751,6.518],[11.723,6.283],[12.695,6.048],[12.755,6.034]],"e":[[0,1,"C1"],[1,2,"C1"],[2,3,"C1"],[4,5,"C2"],[5,6,"C2"],[6,7,"C2"],[7,8,"C2"],[7,3,"B1"],[5,1,"L"],[6,2,"L"],[1,6,"L"],[2,7,"L"],[3,9,"B2"],[9,10,"B2"],[10,11,"B2"],[11,12,"B2"],[12,13,"B2"],[13,14,"B2"],[14,15,"B2"],[15,16,"B2"],[16,17,"B2"],[18,19,"B3"],[19,20,"B3"],[20,21,"B3"],[21,8,"B3"],[8,22,"B3"],[22,23,"B3"],[23,24,"B3"],[24,25,"B3"],[25,26,"B3"],[26,27,"B3"],[27,13,"SEAT"]],"c":[{"k":"dead","l":"Gravity: dead + imposed","u":[[0.0,0.0],[0.00054,-0.00012],[0.00181,-0.00022],[0.00509,-0.00028],[0.0,0.0],[0.00054,0.00023],[0.00176,0.00058],[0.00461,0.00116],[0.01729,0.0029],[0.00524,-0.00081],[0.00569,-0.00247],[0.00628,-0.00464],[0.0072,-0.00798],[0.01109,-0.02215],[0.01264,-0.02774],[0.01809,-0.04737],[0.02272,-0.06404],[0.024,-0.06864],[0.01875,0.0089],[0.01861,0.00834],[0.01822,0.00673],[0.0174,0.00336],[0.01632,-0.0012],[0.01489,-0.00724],[0.01324,-0.01416],[0.01209,-0.01904],[0.01139,-0.022],[0.01136,-0.02215]],"s":{"c1N":292.1,"c2N":-106.0,"c1M":50.0,"tipA":-68.6,"tipR":8.9,"sway":5.1}},{"k":"down","l":"Wind pressing down","u":[[0.0,0.0],[0.0006,-0.0001],[0.00191,-0.00019],[0.00487,-0.00023],[0.0,0.0],[0.0006,0.00024],[0.00186,0.00058],[0.00443,0.00111],[0.01483,0.00254],[0.00499,-0.00068],[0.00537,-0.00206],[0.00586,-0.00385],[0.0066,-0.00656],[0.00975,-0.01797],[0.01101,-0.02251],[0.01547,-0.03856],[0.01928,-0.05228],[0.02034,-0.05607],[0.01627,0.00844],[0.01612,0.00782],[0.01569,0.00609],[0.01493,0.00295],[0.01401,-0.00089],[0.01284,-0.00583],[0.01151,-0.01142],[0.01057,-0.0154],[0.00999,-0.01784],[0.00996,-0.01797]],"s":{"c1N":249.2,"c2N":-103.4,"c1M":58.0,"tipA":-56.1,"tipR":8.4,"sway":4.9}},{"k":"up","l":"Wind lifting the roof","u":[[0.0,0.0],[0.00063,-5e-05],[0.00187,-8e-05],[0.00376,-9e-05],[0.0,0.0],[0.00063,0.00023],[0.00184,0.00055],[0.00345,0.00089],[0.00705,0.00144],[0.00381,-0.0003],[0.00398,-0.0009],[0.00418,-0.00158],[0.00442,-0.00244],[0.0052,-0.00523],[0.00548,-0.00622],[0.00643,-0.00963],[0.00724,-0.01254],[0.00747,-0.01335],[0.00771,0.00412],[0.00762,0.00376],[0.00738,0.00278],[0.00708,0.00155],[0.00686,0.00065],[0.0066,-0.00037],[0.00626,-0.00176],[0.00587,-0.00334],[0.00543,-0.00511],[0.00541,-0.00523]],"s":{"c1N":116.7,"c2N":-92.8,"c1M":65.0,"tipA":-13.4,"tipR":4.1,"sway":3.8}},{"k":"armdown","l":"Uneven wind, arm side pushed down","u":[[0.0,0.0],[0.00131,-0.00012],[0.00402,-0.00021],[0.00879,-0.00025],[0.0,0.0],[0.0013,0.00052],[0.00394,0.00125],[0.00804,0.00214],[0.02035,0.00397],[0.00896,-0.00085],[0.00945,-0.00264],[0.01005,-0.00479],[0.01089,-0.00779],[0.01413,-0.01948],[0.01541,-0.02406],[0.01991,-0.04025],[0.02375,-0.05408],[0.02481,-0.0579],[0.02271,0.01371],[0.0224,0.01243],[0.02156,0.00897],[0.02045,0.00441],[0.01957,0.00074],[0.01855,-0.00349],[0.01726,-0.00883],[0.016,-0.01405],[0.01476,-0.01916],[0.01469,-0.01948]],"s":{"c1N":302.8,"c2N":-225.6,"c1M":130.9,"tipA":-57.9,"tipR":13.7,"sway":8.8}},{"k":"rafdown","l":"Uneven wind, rafter side pushed down","u":[[0.0,0.0],[-8e-05,-3e-05],[-0.00024,-5e-05],[-0.00017,-6e-05],[0.0,0.0],[-8e-05,-5e-05],[-0.00025,-0.00012],[-0.00016,-0.00014],[0.00154,1e-05],[-0.00015,-0.00012],[-0.0001,-0.00033],[-2e-05,-0.00064],[0.00013,-0.0012],[0.00081,-0.00371],[0.00108,-0.00467],[0.00199,-0.00794],[0.00277,-0.01074],[0.00299,-0.01152],[0.00127,-0.00115],[0.00134,-0.00085],[0.00152,-0.0001],[0.00155,9e-05],[0.0013,-0.00098],[0.0009,-0.0027],[0.00051,-0.00436],[0.00044,-0.00468],[0.00066,-0.00379],[0.00068,-0.00371]],"s":{"c1N":63.1,"c2N":29.4,"c1M":-7.9,"tipA":-11.5,"tipR":-1.2,"sway":-0.2}}]};
+  var notes = {
+    dead:'Self-weight and roof load push the arm down. C1 takes most of it in compression, C2 holds the back of the frame.',
+    down:'Wind pressing down acts like extra roof load, so the frame bends the same way as under gravity.',
+    up:'Wind lifting the roof cancels much of the gravity load, so the arm barely moves.',
+    armdown:'The worst case for the columns: the arm is pushed down and the rafter lifted, so the see-saw is at its strongest.',
+    rafdown:'With the rafter side pushed down the frame is nearly balanced, and C2 flips into light compression.'
+  };
+  var short = {dead:'Gravity',down:'Wind down',up:'Uplift',armdown:'Uneven, arm down',rafdown:'Uneven, rafter down'};
+  var svg = document.getElementById('frame'); if(!svg) return;
+  var NS='http://www.w3.org/2000/svg', S=34, OX=60-6.25*S+20, OY=268, MAG=15;
+  function X(x){return OX+x*S} function Y(y){return OY-y*S}
+  function el(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e}
+  // ground + bases
+  el('line',{x1:X(6),y1:OY,x2:X(15.4),y2:OY,class:'ground'});
+  [[9.49],[10]].forEach(function(b){for(var i=0;i<4;i++)el('line',{x1:X(b[0])-14+i*8,y1:OY+10,x2:X(b[0])-8+i*8,y2:OY+2,class:'hatch'})});
+  var ghost=el('path',{class:'ghost','stroke-width':1.5});
+  var W={C1:4.5,C2:4.5,B2:3,B3:3,B1:1.6,L:1.4,SEAT:1.6};
+  var lines=D.e.map(function(m){return el('line',{class:'m','stroke-width':W[m[2]]||2})});
+  var gp=''; D.e.forEach(function(m){var a=D.n[m[0]],b=D.n[m[1]];gp+='M'+X(a[0]).toFixed(1)+' '+Y(a[1]).toFixed(1)+'L'+X(b[0]).toFixed(1)+' '+Y(b[1]).toFixed(1)});
+  ghost.setAttribute('d',gp);
+  var tC1=el('text',{x:X(10)+8,y:OY-8}); tC1.textContent='C1';
+  var tC2=el('text',{x:X(9.49)-26,y:OY-8}); tC2.textContent='C2';
+  var tA=el('text',{'text-anchor':'end'}); tA.textContent='arm tip';
+
+  var cur=3, lam=1, auto=!reduce, t0=performance.now();
+  var COMP='#C2553B', TEN=getComputedStyle(document.documentElement).getPropertyValue('--river').trim()||'#1B6B8A';
+  var INK='var(--muted)';
+  var box=document.getElementById('cases');
+  D.c.forEach(function(c,i){
+    var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=short[c.k]||c.l;
+    b.setAttribute('aria-pressed',i===cur);b.title=c.l;
+    b.onclick=function(){cur=i;[].forEach.call(box.children,function(x,j){x.setAttribute('aria-pressed',j===i)});draw()};
+    box.appendChild(b);
+  });
+  var rng=document.getElementById('lam'), out=document.getElementById('lamv');
+  rng.addEventListener('input',function(){auto=false;lam=rng.value/100;draw()});
+  function fmtN(v){return Math.abs(v).toFixed(0)+' kN '+(v>=0?'compression':'tension')}
+  function draw(){
+    var c=D.c[cur],u=c.u,s=c.s;
+    D.e.forEach(function(m,k){
+      var a=D.n[m[0]],b=D.n[m[1]],ua=u[m[0]],ub=u[m[1]],L=lines[k];
+      L.setAttribute('x1',X(a[0]+ua[0]*MAG*lam));L.setAttribute('y1',Y(a[1]+ua[1]*MAG*lam));
+      L.setAttribute('x2',X(b[0]+ub[0]*MAG*lam));L.setAttribute('y2',Y(b[1]+ub[1]*MAG*lam));
+      var col=INK;
+      if(m[2]==='C1')col=s.c1N>=0?COMP:TEN; else if(m[2]==='C2')col=s.c2N>=0?COMP:TEN;
+      L.setAttribute('stroke',col); L.style.opacity=(m[2]==='C1'||m[2]==='C2')?(.35+.65*lam):1;
+    });
+    var tip=D.n[17],ut=u[17]; tA.setAttribute('x',X(tip[0]+ut[0]*MAG*lam)); tA.setAttribute('y',Y(tip[1]+ut[1]*MAG*lam)+20);
+    out.value=Math.round(lam*100)+'%'; if(!auto||reduce) rng.value=Math.round(lam*100);
+    document.getElementById('r1').textContent=fmtN(s.c1N*lam);
+    document.getElementById('r2').textContent=fmtN(s.c2N*lam);
+    document.getElementById('r1b').className=s.c1N>=0?'comp':'ten';
+    document.getElementById('r2b').className=s.c2N>=0?'comp':'ten';
+    document.getElementById('r3').textContent=Math.abs(s.tipA*lam).toFixed(1)+' mm '+(s.tipA<=0?'down':'up');
+    document.getElementById('r4').textContent=Math.abs(s.c1M*lam).toFixed(0)+' kNm';
+    document.getElementById('case-note').textContent=notes[c.k]||c.l;
+  }
+  function tick(now){
+    if(auto){ lam=.55+.45*Math.sin((now-t0)/900-Math.PI/2)*-1; lam=Math.max(0,Math.min(1,lam)); rng.value=Math.round(lam*100); draw(); }
+    if(auto) requestAnimationFrame(tick);
+  }
+  svg.addEventListener('pointerdown',function(){auto=false});
+  draw(); if(auto) requestAnimationFrame(tick);
+
+  /* ---------- filters ---------- */
+  var chips=document.querySelectorAll('#works .chips .chip'), works=document.querySelectorAll('#works .work');
+  [].forEach.call(chips,function(ch){ch.addEventListener('click',function(){
+    var f=ch.dataset.f;
+    [].forEach.call(chips,function(x){x.setAttribute('aria-pressed',x===ch)});
+    [].forEach.call(works,function(w){w.hidden=!(f==='all'||w.dataset.tags.split(' ').indexOf(f)>-1)});
+  })});
+
+  /* ---------- reveal + active nav ---------- */
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px'});
+    document.querySelectorAll('.reveal').forEach(function(r){io.observe(r)});
+    var links={}; document.querySelectorAll('nav a[href^="#"]').forEach(function(a){links[a.getAttribute('href').slice(1)]=a});
+    var so=new IntersectionObserver(function(es){es.forEach(function(e){
+      if(e.isIntersecting){for(var k in links)links[k].classList.toggle('on',k===e.target.id)}
+    })},{rootMargin:'-45% 0px -50% 0px'});
+    document.querySelectorAll('main section[id]').forEach(function(s){so.observe(s)});
+  } else document.querySelectorAll('.reveal').forEach(function(r){r.classList.add('in')});
+
+  /* ---------- hero: raise the flood ---------- */
+  var plan=document.querySelector('.plan'), flood=plan&&plan.querySelector('.flood');
+  if(plan&&flood&&!reduce){
+    var ready=false; flood.addEventListener('animationend',function(){ready=true});
+    setTimeout(function(){ready=true},3000);
+    plan.addEventListener('pointermove',function(e){
+      if(!ready)return; var r=plan.getBoundingClientRect(), f=1-(e.clientY-r.top)/r.height;
+      flood.classList.add('live'); flood.style.strokeWidth=(40+f*150).toFixed(0);
+    });
+    plan.addEventListener('pointerleave',function(){if(ready)flood.style.strokeWidth='112'});
+  }
+})();
+</script>
 </body>
 </html>
