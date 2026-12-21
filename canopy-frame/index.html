@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Canopy frame under load</title>
+<meta name="claude:search" content="Animated structural explainer of a steel petrol-station canopy frame. Pick a load case and watch the frame deflect, members turn red in compression or blue in tension, and the column forces and base reactions grow as the load ramps up. Includes bending moment diagrams and a side-by-side comparison of five ULS load combinations, like a structural analysis viewer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ee,#11161b);--paper:light-dark(#ffffff,#192028);--ink:light-dark(#141b22,#e8ebee);--mute:light-dark(#5d6873,#97a3ae);--line:light-dark(#d9dcd6,#2b3540);--steel:light-dark(#6d7782,#8d98a3);--comp:light-dark(#d1342a,#ff6b5e);--ten:light-dark(#1f63c6,#5aa2ff);--load:light-dark(#141b22,#e8ebee);--bmd:light-dark(#e3a21a,#f2c14e);--grid:light-dark(#b9bfc5,#3a4652)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button{font:600 15px Barlow,sans-serif;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:8px;min-height:44px;padding:8px 14px;cursor:pointer}
+button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ten);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header h1{font-size:clamp(32px,5vw,50px);max-width:20ch}
+header p{color:var(--mute);max-width:66ch;margin:10px 0 0}
+#cases{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+</style>
+<header class="band"><div class="wrap">
+<h1>C1 pushes, C2 pulls: how the canopy frame carries its load</h1>
+<p>The long cantilever arm swings down about main column C1, so the raking column C2 has to hold the other side back. Pick a load case to watch it happen. The movement is exaggerated; the readouts are the real ULS values from the frame analysis.</p>
+<div id="cases" role="group" aria-label="Load case"></div>
+</div></header>
+
+<style>
+#stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+@media(max-width:860px){#stage{grid-template-columns:minmax(0,1fr)}}
+#fig{background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+#svg{display:block;width:100%;height:auto;touch-action:manipulation}
+#bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:10px 14px;border-top:1px solid var(--line)}
+#bar label{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--mute)}
+#bar input[type=range]{width:140px;accent-color:var(--ink)}
+#bar input[type=checkbox]{width:20px;height:20px;accent-color:var(--ink)}
+#key{display:flex;gap:14px;flex-wrap:wrap;margin-left:auto;font-size:14px;color:var(--mute)}
+#key i{display:inline-block;width:22px;height:5px;border-radius:3px;vertical-align:middle;margin-right:6px}
+aside{display:grid;gap:12px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card h2{font-size:24px}
+.card .sub{color:var(--mute);font-size:14px;margin:2px 0 10px}
+.meter{margin:10px 0 4px}
+.meter b{display:flex;flex-wrap:wrap;gap:2px 10px;justify-content:space-between;font-weight:600;font-size:15px}
+.meter b span{font-variant-numeric:tabular-nums}
+.track{height:10px;background:var(--bg);border-radius:6px;overflow:hidden;margin-top:4px}
+.fill{height:100%;width:0;border-radius:6px}
+dl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:10px 0 0;font-size:15px}
+dt{color:var(--mute)}dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+#story{font-size:16px;margin:0}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap" id="stage">
+<div id="fig">
+<svg id="svg" viewBox="0 0 1000 620" role="img" aria-label="Canopy frame elevation, deflecting under the selected load case"></svg>
+<div id="bar">
+<button id="play" aria-pressed="true">Pause</button>
+<label for="mag">Magnify movement <input id="mag" type="range" min="2" max="40" step="1" value="12"><span id="magv">×12</span></label>
+<label for="bm"><input id="bm" type="checkbox"> Bending moments</label>
+<div id="key"><span><i style="background:var(--comp)"></i>Compression</span><span><i style="background:var(--ten)"></i>Tension</span></div>
+</div>
+</div>
+<aside>
+<div class="card"><h2 id="cname"></h2><div class="sub" id="cfac"></div><p id="story"></p></div>
+<div class="card"><h2>Columns</h2>
+<div class="meter"><b>C1 main column <span id="c1v"></span></b><div class="track"><div class="fill" id="c1f"></div></div></div>
+<div class="meter"><b>C2 raking column <span id="c2v"></span></b><div class="track"><div class="fill" id="c2f"></div></div></div>
+<div class="meter"><b>C1 peak moment <span id="mv"></span></b><div class="track"><div class="fill" id="mf" style="background:var(--bmd)"></div></div></div>
+<dl><dt>C1 base moment</dt><dd id="bmv"></dd><dt>Sway at top of C1</dt><dd id="swv"></dd><dt>Arm tip movement</dt><dd id="tpv"></dd><dt>Load applied</dt><dd id="lam"></dd></dl>
+</div>
+</aside>
+</div></section>
+
+<style>
+#multi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:14px}
+#multi button{display:block;text-align:left;padding:10px;min-height:0;border-radius:12px}
+#multi svg{width:100%;height:auto;display:block}
+#multi .t{font:700 18px "Barlow Condensed",sans-serif;line-height:1.1;margin:6px 0 4px}
+.row{display:grid;grid-template-columns:28px minmax(0,1fr) 58px;gap:6px;align-items:center;font-size:13px}
+.row .tr{height:8px;background:var(--bg);border-radius:4px;overflow:hidden}
+.row .f{height:100%;border-radius:4px}
+.row span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+#multi button[aria-pressed=true]{background:var(--paper);color:var(--ink);border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.notes{color:var(--mute);font-size:14px;max-width:80ch;margin:18px 0 0}
+section h2{font-size:clamp(26px,3vw,34px)}
+</style>
+<section class="band" style="padding-top:8px"><div class="wrap">
+<h2>The uneven-wind case loads the columns hardest</h2>
+<div id="multi"></div>
+<p class="notes">Results from the 2D frame model used for the design (C1 UKC 356×368×153, C2 and beams UKC 203×203×46, lacing 2 No. L90×90×8, fixed bases), one frame carrying 8.65 m of canopy, wind dynamic pressure 0.57 kN/m² as assumed in the design report. Column forces are at the bases, in kN: C is compression, T is tension. Arm tip movement is the real factored value, not magnified.</p>
+</div></section>
+
+<script>
+{
+const D={"nodes":[[10.0,0.0],[10.0,1.6],[10.0,3.2],[10.0,5.163],[9.49,0.0],[9.2358,1.6],[8.9815,3.2],[8.7259,4.8089],[8.38,7.0903],[10.181,5.2133],[10.681,5.3523],[11.181,5.4912],[11.693,5.6335],[12.7548,5.9286],[13.062,6.014],[14.026,6.2819],[14.796,6.4959],[15.007,6.5545],[6.25,7.6046],[6.541,7.5343],[7.319,7.3465],[8.291,7.1118],[9.002,6.9401],[9.779,6.7525],[10.751,6.5179],[11.723,6.2832],[12.695,6.0485],[12.7548,6.034]],"els":[[0,1,"C1",0,0],[1,2,"C1",0,0],[2,3,"C1",0,0],[4,5,"C2",0,0],[5,6,"C2",0,0],[6,7,"C2",0,0],[7,8,"C2",0,1],[7,3,"B1",1,0],[5,1,"L",1,1],[6,2,"L",1,1],[1,6,"L",1,1],[2,7,"L",1,1],[3,9,"B2",0,0],[9,10,"B2",0,0],[10,11,"B2",0,0],[11,12,"B2",0,0],[12,13,"B2",0,0],[13,14,"B2",0,0],[14,15,"B2",0,0],[15,16,"B2",0,0],[16,17,"B2",0,0],[18,19,"B3",0,0],[19,20,"B3",0,0],[20,21,"B3",0,0],[21,8,"B3",0,0],[8,22,"B3",0,0],[22,23,"B3",0,0],[23,24,"B3",0,0],[24,25,"B3",0,0],[25,26,"B3",0,0],[26,27,"B3",0,0],[27,13,"SEAT",0,1]],"C1":[0,1,2,3],"C2":[4,5,6,7,8],"tipA":17,"tipR":18,"cases":[{"key":"dead","label":"Gravity: dead + imposed","fac":"1.4G + 1.6Q","U":[0.0,0.0,0.0,0.000538,-0.000116,-0.000608,0.001809,-0.000223,-0.00096,0.005089,-0.000281,-0.002916,0.0,0.0,0.0,0.000536,0.000232,-0.000616,0.001763,0.000576,-0.000928,0.004612,0.001161,-0.003366,0.017291,0.002897,-0.005438,0.005236,-0.000811,-0.002936,0.005688,-0.002469,-0.003667,0.006281,-0.00464,-0.004966,0.007197,-0.00798,-0.007946,0.011094,-0.022147,-0.01745,0.012645,-0.02774,-0.018891,0.018094,-0.047369,-0.02136,0.022724,-0.064037,-0.021796,0.024002,-0.068636,-0.021799,0.018748,0.008896,-0.001896,0.018614,0.008344,-0.001903,0.018223,0.006733,-0.002389,0.017404,0.003363,-0.005041,0.016321,-0.001203,-0.007425,0.014886,-0.007241,-0.007773,0.013242,-0.014157,-0.006185,0.012085,-0.019041,-0.003871,0.01139,-0.021998,-0.002503,0.011355,-0.022147,-0.002479],"R":[-15.1,292.1,50.0,0.0,0.0,0.0,-0.0,-0.0,-0.0,-0.0,0.0,-0.0,15.1,-106.0,5.0,0.0,0.0,0.0,0.0,-0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.0,-0.0,-0.0,0.0,-0.0,-0.0,-0.0,-0.0,0.0,0.0,-0.0,-0.0,-0.0,-0.0,-0.0,0.0,0.0,-0.0,-0.0,0.0,0.0,0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,0.0,-0.0,-0.0,-0.0,0.0,0.0,0.0,-0.0,-0.0,0.0,0.0,-0.0,0.0,0.0,0.0,0.0,-0.0,-0.0,0.0,-0.0,-0.0,-0.0,0.0,-0.0,0.0,-0.0,0.0,0.0,0.0,0.0],"F":[[290.3,15.14,49.96,-290.3,-15.14,-25.73],[267.38,4.77,25.73,-267.38,-4.77,-18.09],[117.78,-82.71,18.09,-117.78,82.71,-180.44],[-107.63,1.77,4.99,107.63,-1.77,-2.13],[-109.12,0.4,2.13,109.12,-0.4,-1.48],[-96.5,-15.38,1.48,96.5,15.38,-26.54],[95.82,11.5,26.54,-95.82,-11.5,0.0],[-67.03,-28.42,0.0,67.03,28.42,-37.58],[-1.59,0.0,0.0,1.59,0.0,0.0],[-25.56,0.0,0.0,25.56,0.0,0.0],[22.27,0.0,0.0,-22.27,0.0,0.0],[182.08,0.0,0.0,-182.08,0.0,0.0],[43.45,60.22,218.02,-43.45,-60.22,-206.71],[43.38,59.99,206.71,-43.38,-59.99,-175.58],[43.28,59.64,175.58,-43.28,-59.64,-144.63],[43.19,59.29,144.63,-43.19,-59.29,-113.13],[43.03,58.74,113.13,-43.03,-58.74,-48.39],[10.57,38.02,48.39,-10.57,-38.02,-36.27],[7.31,26.31,36.27,-7.31,-26.31,-9.94],[3.36,12.08,9.94,-3.36,-12.08,-0.28],[0.36,1.3,0.28,-0.36,-1.3,-0.0],[0.32,-1.34,0.0,-0.32,1.34,-0.4],[3.2,-13.24,0.4,-3.2,13.24,-10.99],[6.68,-27.68,10.99,-6.68,27.68,-38.68],[10.02,-41.5,38.68,-10.02,41.5,-42.47],[-36.58,41.85,42.47,36.58,-41.85,-15.69],[-33.49,29.08,15.69,33.49,-29.08,7.55],[-30.01,14.64,-7.55,30.01,-14.64,22.19],[-26.22,-1.03,-22.19,26.22,1.03,21.16],[-22.44,-16.7,-21.16,22.44,16.7,4.46],[-19.6,-28.46,-4.46,19.6,28.46,2.71],[23.08,-25.73,-2.71,-23.08,25.73,0.0]],"P":[0.0,-1.85,0.0,0.0,-4.13,0.0,0.0,-6.86,0.0,0.0,-2.79,0.0,0.0,-0.56,0.0,0.0,-1.25,0.0,0.0,-3.85,0.0,0.0,-2.16,0.0,0.0,-1.06,0.0,0.0,-0.25,0.0,0.0,-0.36,0.0,0.0,-0.36,0.0,0.0,-0.57,0.0,0.0,-5.58,0.0,0.0,-12.15,0.0,0.0,-14.77,0.0,0.0,-11.19,0.0,0.0,-1.35,0.0,0.0,-1.38,0.0,0.0,-12.24,0.0,0.0,-14.86,0.0,0.0,-14.21,0.0,0.0,-13.14,0.0,0.0,-14.86,0.0,0.0,-16.12,0.0,0.0,-16.12,0.0,0.0,-12.1,0.0,0.0,-0.02,0.0],"s":{"c1N":292.1,"c2N":-106.0,"c1M":50.0,"c1H":-15.1,"c2H":15.1,"tipA":-68.6,"tipR":8.9,"sway":5.1,"c1Mmax":180.4,"c2Mmax":26.5,"B1N":-67.0,"lac":[-1.6,-25.6,22.3,182.1]}},{"key":"down","label":"Wind pressing down","fac":"1.4G + 1.4W down","U":[0.0,0.0,0.0,0.000598,-9.9e-05,-0.000656,0.001909,-0.000186,-0.000958,0.004865,-0.000231,-0.002463,0.0,0.0,0.0,0.000595,0.000238,-0.000661,0.001863,0.000584,-0.000932,0.004427,0.001109,-0.002845,0.014831,0.002545,-0.004683,0.004989,-0.000678,-0.002478,0.005368,-0.002064,-0.003046,0.005858,-0.00385,-0.004059,0.006601,-0.006555,-0.006407,0.009746,-0.017966,-0.014126,0.011007,-0.022505,-0.015366,0.015468,-0.038558,-0.017545,0.019283,-0.052278,-0.017968,0.020337,-0.05607,-0.017974,0.016266,0.008437,-0.002111,0.016117,0.007823,-0.002113,0.015694,0.006091,-0.00245,0.014929,0.002948,-0.00439,0.014015,-0.000893,-0.006129,0.012841,-0.005826,-0.006308,0.011508,-0.011424,-0.005006,0.010568,-0.015395,-0.003173,0.009993,-0.017842,-0.002086,0.009964,-0.017966,-0.002066],"R":[-21.5,249.2,58.0,0.0,0.0,-0.0,-0.0,0.0,-0.0,-0.0,-0.0,0.0,14.1,-103.4,5.7,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.0,0.0,-0.0,0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,0.0,-0.0,-0.0,-0.0,0.0,-0.0,-0.0,-0.0,0.0,0.0,-0.0,0.0,-0.0,0.0,0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,0.0,0.0,-0.0,0.0,0.0,0.0,-0.0,-0.0,0.0,0.0,-0.0,0.0,0.0,0.0,0.0,0.0,-0.0,0.0,-0.0,0.0,-0.0,0.0,-0.0,0.0,-0.0,0.0,0.0,0.0,0.0],"F":[[247.39,21.46,57.98,-247.39,-21.46,-23.65],[217.13,6.04,23.65,-217.13,-6.04,-13.98],[91.09,-63.58,13.98,-91.09,63.58,-138.8],[-104.93,2.36,5.73,104.93,-2.36,-1.91],[-106.5,0.43,1.91,106.5,-0.43,-1.21],[-85.92,-12.01,1.21,85.92,12.01,-20.78],[73.2,9.0,20.78,-73.2,-9.0,0.0],[-57.27,-22.46,0.0,57.27,22.46,-29.7],[-2.15,0.0,0.0,2.15,0.0,0.0],[-25.69,0.0,0.0,25.69,0.0,0.0],[30.97,0.0,0.0,-30.97,0.0,0.0],[152.02,0.0,0.0,-152.02,0.0,0.0],[28.54,45.34,168.5,-28.54,-45.34,-159.98],[28.47,45.1,159.98,-28.47,-45.1,-136.57],[28.38,44.76,136.57,-28.38,-44.76,-113.35],[28.28,44.4,113.35,-28.28,-44.4,-89.75],[28.13,43.86,89.75,-28.13,-43.86,-41.42],[1.64,31.3,41.42,-1.64,-31.3,-31.44],[-0.13,22.06,31.44,0.13,-22.06,-9.36],[-2.16,11.04,9.36,2.16,-11.04,-0.54],[-3.83,2.46,0.54,3.83,-2.46,-0.0],[4.55,-0.32,0.0,-4.55,0.32,-0.09],[6.1,-9.62,0.09,-6.1,9.62,-7.8],[7.88,-20.74,7.8,-7.88,20.74,-28.53],[9.58,-31.34,28.53,-9.58,31.34,-31.4],[-26.16,32.0,31.4,26.16,-32.0,-10.92],[-24.53,22.07,10.92,24.53,-22.07,6.71],[-22.75,10.96,-6.71,22.75,-10.96,17.67],[-20.86,-1.0,-17.67,20.86,1.0,16.67],[-18.97,-12.97,-16.67,18.97,12.97,3.7],[-17.44,-22.18,-3.7,17.44,22.18,2.34],[17.49,-22.15,-2.34,-17.49,22.15,0.0]],"P":[0.0,-1.85,0.0,0.93,-4.13,0.0,0.93,-6.86,0.0,0.93,-2.79,0.0,0.0,-0.56,0.0,0.0,-1.25,0.0,0.0,-3.85,0.0,0.0,-2.16,0.0,0.0,-1.06,0.0,0.0,-0.25,0.0,0.0,-0.36,0.0,0.0,-0.36,0.0,0.0,-0.57,0.0,0.0,-1.7,0.0,0.77,-9.38,0.0,1.0,-11.16,0.0,0.69,-8.71,0.0,4.35,-1.35,0.0,4.35,-1.38,0.0,-0.68,-9.41,0.0,-0.87,-11.22,0.0,-0.84,-10.71,0.0,-0.74,-10.04,0.0,-0.87,-11.22,0.0,-0.97,-12.07,0.0,-0.97,-12.07,0.0,-0.67,-9.31,0.0,0.0,-0.02,0.0],"s":{"c1N":249.2,"c2N":-103.4,"c1M":58.0,"c1H":-21.5,"c2H":14.1,"tipA":-56.1,"tipR":8.4,"sway":4.9,"c1Mmax":138.8,"c2Mmax":20.8,"B1N":-57.3,"lac":[-2.1,-25.7,31.0,152.0]}},{"key":"up","label":"Wind lifting the roof","fac":"1.0G + 1.4W up","U":[0.0,0.0,0.0,0.000633,-4.6e-05,-0.000666,0.001871,-7.7e-05,-0.000845,0.003756,-8.8e-05,-0.001147,0.0,0.0,0.0,0.000629,0.000228,-0.000666,0.001835,0.000549,-0.000853,0.003452,0.000891,-0.001261,0.00705,0.001437,-0.001266,0.003814,-0.000296,-0.00115,0.003984,-0.000899,-0.001263,0.004176,-0.00158,-0.001458,0.004418,-0.002442,-0.00189,0.005203,-0.005227,-0.003153,0.00548,-0.006222,-0.003325,0.006428,-0.00963,-0.003707,0.007239,-0.012543,-0.003833,0.007465,-0.013353,-0.003838,0.00771,0.004122,-0.001258,0.007621,0.003756,-0.001258,0.007381,0.002778,-0.001262,0.007078,0.001549,-0.001266,0.006856,0.000648,-0.00128,0.006605,-0.00037,-0.001354,0.006261,-0.001761,-0.001524,0.005871,-0.003341,-0.001731,0.005433,-0.005112,-0.001907,0.005405,-0.005227,-0.001916],"R":[-29.4,116.7,65.0,0.0,0.0,0.0,0.0,0.0,-0.0,-0.0,0.0,0.0,11.7,-92.8,6.4,-0.0,0.0,0.0,-0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.0,0.0,-0.0,0.0,-0.0,-0.0,-0.0,-0.0,0.0,-0.0,-0.0,-0.0,0.0,-0.0,-0.0,0.0,0.0,0.0,-0.0,0.0,-0.0,0.0,0.0,-0.0,-0.0,-0.0,0.0,-0.0,0.0,-0.0,0.0,-0.0,0.0,0.0,0.0,-0.0,0.0,0.0,-0.0,-0.0,0.0,0.0,0.0,0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"F":[[115.33,29.42,64.98,-115.33,-29.42,-17.91],[76.14,8.42,17.91,-76.14,-8.42,-4.44],[22.63,-11.09,4.44,-22.63,11.09,-26.21],[-93.89,3.12,6.37,93.89,-3.12,-1.32],[-95.24,0.3,1.32,95.24,-0.3,-0.84],[-61.67,-1.85,0.84,61.67,1.85,-3.85],[-0.05,1.67,3.85,0.05,-1.67,0.0],[-27.97,-5.99,0.0,27.97,5.99,-7.92],[-3.0,0.0,0.0,3.0,0.0,0.0],[-19.92,0.0,0.0,19.92,0.0,0.0],[42.96,0.0,0.0,-42.96,0.0,0.0],[62.0,0.0,0.0,-62.0,0.0,0.0],[-10.86,10.67,34.13,10.86,-10.67,-32.13],[-10.91,10.51,32.13,10.91,-10.51,-26.67],[-10.98,10.26,26.67,10.98,-10.26,-21.35],[-11.05,10.01,21.35,11.05,-10.01,-16.03],[-11.15,9.62,16.03,11.15,-9.62,-5.43],[-0.02,2.43,5.43,0.02,-2.43,-4.66],[-1.29,2.17,4.66,1.29,-2.17,-2.49],[-2.74,2.55,2.49,2.74,-2.55,-0.46],[-3.93,2.09,0.46,3.93,-2.09,-0.0],[4.46,0.07,0.0,-4.46,-0.07,0.02],[5.56,-0.17,-0.02,-5.56,0.17,-0.11],[6.84,0.15,0.11,-6.84,-0.15,0.04],[8.05,0.51,-0.04,-8.05,-0.51,0.08],[6.7,-0.89,-0.08,-6.7,0.89,-0.49],[7.86,-0.97,0.49,-7.86,0.97,-1.26],[9.14,-0.66,1.26,-9.14,0.66,-1.92],[10.49,-0.03,1.92,-10.49,0.03,-1.95],[11.83,0.6,1.95,-11.83,-0.6,-1.35],[12.93,0.33,1.35,-12.93,-0.33,-1.33],[2.73,12.65,1.33,-2.73,-12.65,0.0]],"P":[0.0,-1.32,0.0,0.93,-2.95,0.0,0.93,-4.9,0.0,0.93,-1.99,0.0,0.0,-0.4,0.0,0.0,-0.89,0.0,0.0,-2.75,0.0,0.0,-1.55,0.0,0.0,-0.75,0.0,0.0,-0.18,0.0,0.0,-0.26,0.0,0.0,-0.26,0.0,0.0,-0.41,0.0,0.0,-1.22,0.0,-1.15,-0.59,0.0,-1.5,-0.02,0.0,-1.03,-0.76,0.0,4.35,-0.96,0.0,4.35,-0.98,0.0,1.02,-0.49,0.0,1.31,0.01,0.0,1.26,0.07,0.0,1.12,-0.35,0.0,1.31,0.01,0.0,1.46,0.29,0.0,1.46,0.29,0.0,1.0,-0.51,0.0,0.0,-0.02,0.0],"s":{"c1N":116.7,"c2N":-92.8,"c1M":65.0,"c1H":-29.4,"c2H":11.7,"tipA":-13.4,"tipR":4.1,"sway":3.8,"c1Mmax":65.0,"c2Mmax":6.4,"B1N":-28.0,"lac":[-3.0,-19.9,43.0,62.0]}},{"key":"armdown","label":"Uneven wind, arm side pushed down","fac":"1.4G + 1.4W (arm down, rafter up)","U":[0.0,0.0,0.0,0.001312,-0.00012,-0.001409,0.004023,-0.000213,-0.001909,0.008792,-0.000254,-0.003293,0.0,0.0,0.0,0.001305,0.000518,-0.001422,0.003945,0.001251,-0.00189,0.008044,0.002136,-0.003769,0.020346,0.003968,-0.005007,0.008958,-0.000851,-0.003306,0.009454,-0.002636,-0.003822,0.010051,-0.004786,-0.004748,0.010887,-0.007792,-0.006917,0.014134,-0.019478,-0.014268,0.015407,-0.02406,-0.015508,0.019906,-0.040249,-0.017687,0.023751,-0.054079,-0.01811,0.024814,-0.057901,-0.018116,0.022711,0.013713,-0.004417,0.0224,0.012428,-0.004418,0.02156,0.008967,-0.004508,0.020453,0.004411,-0.004944,0.019568,0.000736,-0.005345,0.018549,-0.003492,-0.005498,0.017261,-0.008827,-0.005449,0.015999,-0.014054,-0.005305,0.014762,-0.019164,-0.005238,0.014687,-0.019478,-0.005239],"R":[-54.0,302.8,130.9,0.0,0.0,0.0,0.0,-0.0,-0.0,-0.0,0.0,0.0,30.1,-225.6,12.9,0.0,0.0,-0.0,-0.0,0.0,0.0,0.0,-0.0,0.0,0.0,0.0,-0.0,0.0,-0.0,0.0,-0.0,0.0,-0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.0,-0.0,0.0,0.0,-0.0,0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,0.0,0.0,-0.0,0.0,-0.0,0.0,0.0,-0.0,0.0,-0.0,-0.0,0.0,0.0,0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,0.0,0.0,-0.0,0.0,-0.0,0.0,-0.0,-0.0,0.0],"F":[[300.95,53.99,130.88,-300.95,-53.99,-44.5],[231.78,16.65,44.5,-231.78,-16.65,-17.86],[82.39,-53.32,17.86,-82.39,53.32,-122.54],[-228.11,5.77,12.9,228.11,-5.77,-3.54],[-230.13,1.04,3.54,230.13,-1.04,-1.87],[-170.08,-10.97,1.87,170.08,10.97,-19.73],[16.82,8.55,19.73,-16.82,-8.55,0.0],[-73.06,-22.5,0.0,73.06,22.5,-29.75],[-4.99,0.0,0.0,4.99,0.0,0.0],[-43.83,0.0,0.0,43.83,0.0,0.0],[77.09,0.0,0.0,-77.09,0.0,0.0],[181.81,0.0,0.0,-181.81,0.0,0.0],[0.53,39.67,152.29,-0.53,-39.67,-144.83],[0.46,39.43,144.83,-0.46,-39.43,-124.37],[0.37,39.09,124.37,-0.37,-39.09,-104.09],[0.27,38.73,104.09,-0.27,-38.73,-83.5],[0.12,38.19,83.5,-0.12,-38.19,-41.42],[1.64,31.3,41.42,-1.64,-31.3,-31.44],[-0.13,22.06,31.44,0.13,-22.06,-9.36],[-2.16,11.04,9.36,2.16,-11.04,-0.54],[-3.83,2.46,0.54,3.83,-2.46,-0.0],[4.55,-0.32,0.0,-4.55,0.32,-0.09],[6.1,-2.38,0.09,-6.1,2.38,-2.0],[7.88,-4.17,2.0,-7.88,4.17,-6.17],[9.58,-5.81,6.17,-9.58,5.81,-6.71],[-4.45,5.5,6.71,4.45,-5.5,-3.18],[-2.82,3.49,3.18,2.82,-3.49,-0.39],[-1.03,1.7,0.39,1.03,-1.7,1.3],[0.85,0.09,-1.3,-0.85,-0.09,1.39],[2.74,-1.52,-1.39,-2.74,1.52,-0.13],[4.28,-3.6,0.13,-4.28,3.6,-0.35],[4.52,3.31,0.35,-4.52,-3.31,0.0]],"P":[0.0,-1.85,0.0,0.93,-4.13,0.0,0.93,-6.86,0.0,0.93,-2.79,0.0,0.0,-0.56,0.0,0.0,-1.25,0.0,0.0,-3.85,0.0,0.0,-2.16,0.0,0.0,-1.06,0.0,0.0,-0.25,0.0,0.0,-0.36,0.0,0.0,-0.36,0.0,0.0,-0.57,0.0,0.0,-1.7,0.0,0.77,-9.38,0.0,1.0,-11.16,0.0,0.69,-8.71,0.0,4.35,-1.35,0.0,4.35,-1.38,0.0,1.02,-2.37,0.0,1.31,-2.16,0.0,1.26,-1.99,0.0,1.12,-2.34,0.0,1.31,-2.16,0.0,1.46,-2.01,0.0,1.46,-2.01,0.0,1.0,-2.38,0.0,0.0,-0.02,0.0],"s":{"c1N":302.8,"c2N":-225.6,"c1M":130.9,"c1H":-54.0,"c2H":30.1,"tipA":-57.9,"tipR":13.7,"sway":8.8,"c1Mmax":130.9,"c2Mmax":19.7,"B1N":-73.1,"lac":[-5.0,-43.8,77.1,181.8]}},{"key":"rafdown","label":"Uneven wind, rafter side pushed down","fac":"1.0G + 1.4W (rafter down, arm up)","U":[0.0,0.0,0.0,-8.1e-05,-2.5e-05,8.7e-05,-0.000243,-4.9e-05,0.000107,-0.000171,-6.5e-05,-0.000318,0.0,0.0,0.0,-8.1e-05,-5.3e-05,9.5e-05,-0.000246,-0.000118,0.000105,-0.000165,-0.000136,-0.000337,0.001536,1.3e-05,-0.000941,-0.000155,-0.000123,-0.000322,-0.000102,-0.000327,-0.000487,-1.8e-05,-0.000645,-0.000769,0.000133,-0.001204,-0.00138,0.000815,-0.003715,-0.003011,0.00108,-0.004667,-0.003183,0.00199,-0.007938,-0.003565,0.002771,-0.010742,-0.003691,0.002988,-0.011522,-0.003696,0.001265,-0.001153,0.001047,0.001338,-0.000849,0.001047,0.001515,-9.8e-05,0.000796,0.001554,8.6e-05,-0.000712,0.001304,-0.000981,-0.002063,0.000897,-0.002704,-0.002165,0.000509,-0.004359,-0.001082,0.00044,-0.004682,0.000401,0.000664,-0.00379,0.001245,0.000682,-0.003715,0.001257],"R":[3.1,63.1,-7.9,-0.0,0.0,0.0,0.0,-0.0,0.0,-0.0,-0.0,-0.0,-4.3,29.4,-0.8,-0.0,0.0,-0.0,-0.0,-0.0,0.0,0.0,0.0,-0.0,0.0,-0.0,-0.0,0.0,0.0,-0.0,-0.0,-0.0,0.0,0.0,0.0,0.0,-0.0,-0.0,0.0,-0.0,-0.0,0.0,0.0,0.0,-0.0,0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,0.0,-0.0,-0.0,0.0,0.0,-0.0,0.0,0.0,-0.0,0.0,0.0,0.0,0.0,-0.0,0.0,0.0,0.0,0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,0.0,-0.0,0.0,0.0,0.0,0.0,0.0,0.0],"F":[[61.77,-3.11,-7.92,-61.77,3.11,2.95],[61.49,-2.19,-2.95,-61.49,2.19,-0.56],[31.33,-21.35,0.56,-31.33,21.35,-42.47],[29.29,-0.3,-0.79,-29.29,0.3,0.31],[28.39,-0.31,-0.31,-28.39,0.31,-0.19],[22.49,-2.89,0.19,-22.49,2.89,-4.89],[56.33,2.12,4.89,-56.33,-2.12,0.0],[-12.18,-5.95,0.0,12.18,5.95,-7.87],[-0.15,0.0,0.0,0.15,0.0,0.0],[-1.78,0.0,0.0,1.78,0.0,0.0],[-3.16,0.0,0.0,3.16,0.0,0.0],[32.22,0.0,0.0,-32.22,0.0,0.0],[17.15,16.34,50.34,-17.15,-16.34,-47.27],[17.1,16.18,47.27,-17.1,-16.18,-38.88],[17.03,15.93,38.88,-17.03,-15.93,-30.61],[16.96,15.68,30.61,-16.96,-15.68,-22.28],[16.85,15.29,22.28,-16.85,-15.29,-5.43],[-0.02,2.43,5.43,0.02,-2.43,-4.66],[-1.29,2.17,4.66,1.29,-2.17,-2.49],[-2.74,2.55,2.49,2.74,-2.55,-0.46],[-3.93,2.09,0.46,3.93,-2.09,-0.0],[4.46,0.07,0.0,-4.46,-0.07,0.02],[5.56,-7.41,-0.02,-5.56,7.41,-5.91],[6.84,-16.41,5.91,-6.84,16.41,-22.32],[8.05,-25.01,22.32,-8.05,25.01,-24.61],[-15.02,25.61,24.61,15.02,-25.61,-8.23],[-13.85,17.6,8.23,13.85,-17.6,5.84],[-12.58,8.6,-5.84,12.58,-8.6,14.45],[-11.23,-1.12,-14.45,11.23,1.12,13.32],[-9.88,-10.85,-13.32,9.88,10.85,2.47],[-8.78,-18.24,-2.47,8.78,18.24,1.35],[15.69,-12.82,-1.35,-15.69,12.82,0.0]],"P":[0.0,-1.32,0.0,0.93,-2.95,0.0,0.93,-4.9,0.0,0.93,-1.99,0.0,0.0,-0.4,0.0,0.0,-0.89,0.0,0.0,-2.75,0.0,0.0,-1.55,0.0,0.0,-0.75,0.0,0.0,-0.18,0.0,0.0,-0.26,0.0,0.0,-0.26,0.0,0.0,-0.41,0.0,0.0,-1.22,0.0,-1.15,-0.59,0.0,-1.5,-0.02,0.0,-1.03,-0.76,0.0,4.35,-0.96,0.0,4.35,-0.98,0.0,-0.68,-7.53,0.0,-0.87,-9.05,0.0,-0.84,-8.64,0.0,-0.74,-8.05,0.0,-0.87,-9.05,0.0,-0.97,-9.77,0.0,-0.97,-9.77,0.0,-0.67,-7.44,0.0,0.0,-0.02,0.0],"s":{"c1N":63.1,"c2N":29.4,"c1M":-7.9,"c1H":3.1,"c2H":-4.3,"tipA":-11.5,"tipR":-1.2,"sway":-0.2,"c1Mmax":42.5,"c2Mmax":4.9,"B1N":-12.2,"lac":[-0.2,-1.8,-3.2,32.2]}}]};
+const N=D.nodes, E=D.els, C1=D.C1, C2=D.C2;
+const W={C1:9,C2:7,B2:7,B3:6,B1:5,L:3,SEAT:3};
+let fk=1;
+let ci=0, mag=12, bmOn=false, playing=matchMedia('(prefers-reduced-motion:reduce)').matches?false:true, t0=performance.now(), lamStatic=1;
+const svg=document.getElementById('svg');
+const xs=N.map(n=>n[0]), zs=N.map(n=>n[1]);
+const X0=Math.min(...xs)-0.9, X1=Math.max(...xs)+0.9, Z0=-1.3, Z1=Math.max(...zs)+1.4;
+const VW=1000, sc=VW/(X1-X0), VH=Math.round((Z1-Z0)*sc);
+svg.setAttribute('viewBox',`0 0 ${VW} ${VH}`);
+const px=x=>(x-X0)*sc, pz=z=>(Z1-z)*sc;
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const f1=v=>(Math.round(v*10)/10).toFixed(1);
+const f0=v=>Math.round(v).toString();
+const maxN=Math.max(...D.cases.map(c=>Math.max(...c.F.map(f=>Math.abs(f[0])))));
+const peakM=c=>Math.max(...E.map((e,k)=>e[2]==='C1'?Math.max(Math.abs(c.F[k][2]),Math.abs(c.F[k][5])):0));
+const maxM=Math.max(...D.cases.map(peakM));
+const maxC=Math.max(...D.cases.map(c=>Math.max(Math.abs(c.s.c1N),Math.abs(c.s.c2N))));
+const tagName={C1:'C1',C2:'C2',B2:'arm B2',B3:'rafter B3',B1:'tie B1',L:'lacing'};
+
+// deflected points along an element, lam = load fraction
+function shape(c,k,lam,m){
+  const [i,j,tag,ri,rj]=E[k];
+  const [xi,zi]=N[i],[xj,zj]=N[j];
+  const L=Math.hypot(xj-xi,zj-zi), ca=(xj-xi)/L, sa=(zj-zi)/L, U=c.U, s=lam*m;
+  const di=[U[3*i],U[3*i+1],U[3*i+2]], dj=[U[3*j],U[3*j+1],U[3*j+2]];
+  const ui=ca*di[0]+sa*di[1], vi=-sa*di[0]+ca*di[1], uj=ca*dj[0]+sa*dj[1], vj=-sa*dj[0]+ca*dj[1];
+  const n=(ri||rj)?1:10, pts=[];
+  for(let q=0;q<=n;q++){
+    const t=q/n;
+    let u=(1-t)*ui+t*uj, v;
+    if(n===1) v=(1-t)*vi+t*vj;
+    else{const h1=1-3*t*t+2*t*t*t,h2=t-2*t*t+t*t*t,h3=3*t*t-2*t*t*t,h4=-t*t+t*t*t;v=h1*vi+h2*L*di[2]+h3*vj+h4*L*dj[2];}
+    const x=xi+t*(xj-xi)+s*(ca*u-sa*v), z=zi+t*(zj-zi)+s*(sa*u+ca*v);
+    pts.push([x,z]);
+  }
+  return pts;
+}
+function colorN(Nv,lam){
+  const a=Math.min(1,Math.abs(Nv*lam)/(0.55*maxN));
+  if(Math.abs(Nv*lam)<2) return css('--steel');
+  return `color-mix(in srgb, ${Nv>0?css('--comp'):css('--ten')} ${Math.round(25+75*a)}%, ${css('--steel')})`;
+}
+function arrow(x,z,fx,fz,len,col,lab,up){
+  // arrow pointing in direction of force, ending at (x,z) in model coords
+  const m=Math.hypot(fx,fz); if(m<1e-6) return '';
+  const ux=fx/m, uz=fz/m, X=px(x), Z=pz(z), bx=X-ux*len, bz=Z+uz*len;
+  const hx=X-ux*9, hz=Z+uz*9, nx=-uz*5, nz=-ux*5;
+  return `<line x1="${bx}" y1="${bz}" x2="${hx}" y2="${hz}" stroke="${col}" stroke-width="2"/><path d="M${X} ${Z}L${hx+nx} ${hz+nz}L${hx-nx} ${hz-nz}Z" fill="${col}"/>`+(lab?`<text x="${bx+(up?6:-6)}" y="${bz+(uz>0?-6:16)}" font-size="15" text-anchor="${up?'start':'end'}" fill="${col}" font-weight="600">${lab}</text>`:'');
+}
+function draw(lam){
+  fk=Math.min(2.4,Math.max(1,640/(svg.clientWidth||1000)));
+  const c=D.cases[ci], P=c.P, steel=css('--steel'), ink=css('--load');
+  let g='';
+  // ground + grid
+  g+=`<line x1="0" y1="${pz(0)}" x2="${VW}" y2="${pz(0)}" stroke="${css('--grid')}" stroke-width="1.5"/>`;
+  for(let x=0;x<VW;x+=16) g+=`<line x1="${x}" y1="${pz(0)}" x2="${x-8}" y2="${pz(0)+8}" stroke="${css('--grid')}"/>`;
+  // undeformed ghost
+  E.forEach((e,k)=>{if(e[2]==='SEAT')return;const [a,b]=[N[e[0]],N[e[1]]];g+=`<line x1="${px(a[0])}" y1="${pz(a[1])}" x2="${px(b[0])}" y2="${pz(b[1])}" stroke="${css('--grid')}" stroke-width="${W[e[2]]}" stroke-linecap="round" opacity=".45"/>`;});
+  // bending moments
+  if(bmOn){
+    const ms=60/maxM;
+    E.forEach((e,k)=>{
+      if(!['C1','C2','B2','B3','B1'].includes(e[2]))return;
+      const [a,b]=[N[e[0]],N[e[1]]], L=Math.hypot(b[0]-a[0],b[1]-a[1]), nx=-(b[1]-a[1])/L, nz=(b[0]-a[0])/L;
+      const Mi=-c.F[k][2]*lam, Mj=c.F[k][5]*lam;
+      const A=[px(a[0]),pz(a[1])],B=[px(b[0]),pz(b[1])];
+      const o=(M)=>[nx*M*ms,-nz*M*ms];
+      const oi=o(Mi),oj=o(Mj);
+      g+=`<path d="M${A[0]} ${A[1]}L${A[0]+oi[0]} ${A[1]+oi[1]}L${B[0]+oj[0]} ${B[1]+oj[1]}L${B[0]} ${B[1]}Z" fill="${css('--bmd')}" fill-opacity=".38" stroke="${css('--bmd')}" stroke-width="1.5"/>`;
+    });
+  }
+  // deformed members
+  E.forEach((e,k)=>{
+    if(e[2]==='SEAT')return;
+    const pts=shape(c,k,lam,mag), Nv=c.F[k][0];
+    g+=`<polyline points="${pts.map(p=>px(p[0])+','+pz(p[1])).join(' ')}" fill="none" stroke="${colorN(Nv,lam)}" stroke-width="${W[e[2]]*Math.min(fk,1.6)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  });
+  // nodes moved
+  const mv=i=>[N[i][0]+lam*mag*c.U[3*i],N[i][1]+lam*mag*c.U[3*i+1]];
+  // loads on purlins / tips (skip small self-weight lumps)
+  const big=P.map((_,q)=>q).filter(q=>q%3===0).map(q=>q/3).filter(i=>Math.hypot(P[3*i],P[3*i+1])>4 && i!==C1[0] && i!==C2[0]);
+  const pmax=Math.max(...big.map(i=>Math.hypot(P[3*i],P[3*i+1])),1);
+  big.forEach(i=>{const [x,z]=mv(i),fx=P[3*i],fz=P[3*i+1],m=Math.hypot(fx,fz);g+=arrow(x,z,fx,fz,(14+42*m/pmax)*lam,ink,'',true);});
+  // reactions
+  [[C1[0],'C1'],[C2[0],'C2']].forEach(([i,nm])=>{
+    const R=c.R, rz=R[3*i+1]*lam, x=N[i][0], z=0;
+    const len=Math.min(90,12+80*Math.abs(rz)/maxC)*fk;
+    const col=R[3*i+1]>0?css('--comp'):css('--ten');
+    // reaction drawn below ground: upward arrow if support pushes up
+    if(Math.abs(rz)>1){ if(rz>0) g+=arrow(x,z-0.02,0,1,len,col,'',true); else g+=arrow(x,z-0.02-len/sc,0,-1,len,col,'',true); }
+    g+=`<text x="${px(x)+(nm==='C1'?10:-10)}" y="${pz(0)+44*fk}" font-size="${17*fk}" font-weight="700" fill="${col}" text-anchor="${nm==='C1'?'start':'end'}">${f0(Math.abs(rz))} kN ${R[3*i+1]>0?'push':'pull'}</text>`;
+    g+=`<rect x="${px(x)-16}" y="${pz(0)}" width="32" height="7" fill="${steel}"/>`;
+  });
+  // labels
+  const lab=(i,t,dx,dz,anc)=>{const [x,z]=mv(i);g+=`<text x="${px(x)+dx}" y="${pz(z)+dz}" font-size="${18*fk}" font-weight="700" fill="${css('--ink')}" text-anchor="${anc}" font-family="Barlow Condensed,sans-serif">${t}</text>`};
+  lab(C1[1],'C1',14*fk,0,'start'); lab(C2[1],'C2',-14*fk,0,'end');
+  lab(D.tipA,'arm tip',-4,30*fk,'end'); lab(D.tipR,'rafter tip',0,-14*fk,'middle');
+  svg.innerHTML=g;
+  // panel
+  const s=c.s;
+  const set=(id,v)=>document.getElementById(id).textContent=v;
+  const ax=(v)=>`${f0(Math.abs(v*lam))} kN ${v>=0?'compression':'tension'}`;
+  set('c1v',ax(s.c1N)); set('c2v',ax(s.c2N));
+  const fl=(id,v,col)=>{const el=document.getElementById(id);el.style.width=(100*Math.abs(v*lam)/maxC)+'%';el.style.background=col;};
+  fl('c1f',s.c1N,s.c1N>=0?css('--comp'):css('--ten')); fl('c2f',s.c2N,s.c2N>=0?css('--comp'):css('--ten'));
+  const pm=peakM(c); set('mv',f0(pm*lam)+' kNm'); document.getElementById('mf').style.width=(100*pm*lam/maxM)+'%';
+  set('bmv',f0(Math.abs(s.c1M*lam))+' kNm'); set('swv',f1(Math.abs(s.sway*lam))+' mm'); set('tpv',f1(Math.abs(s.tipA*lam))+' mm '+(s.tipA<0?'down':'up'));
+  set('lam',Math.round(lam*100)+'%');
+}
+const story=c=>{const s=c.s,n=v=>f0(Math.abs(v));
+  return {
+  dead:`The heavy arm side tips the frame about C1, which takes ${n(s.c1N)} kN in compression. C2 is pulled up with ${n(s.c2N)} kN of tension and anchors the back of the frame; tie B1 carries ${n(s.B1N)} kN of tension into the top of C1. The arm tip drops ${f1(-s.tipA)} mm while the rafter tip lifts slightly.`,
+  down:`Wind pressing down acts like extra gravity. C1 takes ${n(s.c1N)} kN, C2 is still in tension at ${n(s.c2N)} kN, and the arm tip drops ${f1(-s.tipA)} mm.`,
+  up:`Uplift takes most of the weight off: C1 falls to ${n(s.c1N)} kN, but its base moment rises to ${n(s.c1M)} kNm as the roof is pushed sideways. C2 stays in tension (${n(s.c2N)} kN) because the self-weight of the arm still dominates.`,
+  armdown:`The worst case for the columns. Wind pushes the arm down and lifts the rafter, so the see-saw is at its strongest: C2 is pulled with ${n(s.c2N)} kN, C1 carries ${n(s.c1N)} kN with a ${n(s.c1M)} kNm base moment, and the frame sways ${f1(s.sway)} mm.`,
+  rafdown:`Here the wind loads the rafter side and lifts the arm, so the two sides nearly balance. C2 flips into compression (${n(s.c2N)} kN) and C1 carries only ${n(s.c1N)} kN.`}[c.key];};
+function select(k){
+  ci=k; const c=D.cases[k];
+  document.getElementById('cname').textContent=c.label;
+  document.getElementById('cfac').textContent='ULS combination '+c.fac;
+  document.getElementById('story').textContent=story(c);
+  document.querySelectorAll('[data-case]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.case===k));
+  t0=performance.now(); if(!playing) draw(1);
+}
+document.getElementById('cases').innerHTML=D.cases.map((c,k)=>`<button data-case="${k}" aria-pressed="false">${c.label}</button>`).join('');
+// small multiples
+function mini(c){
+  const w=300, s2=w/(X1-X0), h=Math.round((Z1-Z0)*s2);
+  let g=`<line x1="0" y1="${(Z1)*s2}" x2="${w}" y2="${Z1*s2}" stroke="${css('--grid')}"/>`;
+  E.forEach((e,k)=>{if(e[2]==='SEAT')return;
+    const pts=shape(c,k,1,12);
+    g+=`<polyline points="${pts.map(p=>((p[0]-X0)*s2)+','+((Z1-p[1])*s2)).join(' ')}" fill="none" stroke="${colorN(c.F[k][0],1)}" stroke-width="${Math.max(1.5,W[e[2]]*0.45)}" stroke-linecap="round"/>`;});
+  return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${g}</svg>`;
+}
+function rows(c){
+  const r=(nm,v)=>`<div class="row"><b>${nm}</b><div class="tr"><div class="f" style="width:${100*Math.abs(v)/maxC}%;background:${v>=0?css('--comp'):css('--ten')}"></div></div><span>${f0(Math.abs(v))} ${v>=0?'C':'T'}</span></div>`;
+  return r('C1',c.s.c1N)+r('C2',c.s.c2N);
+}
+function buildMulti(){
+  document.getElementById('multi').innerHTML=D.cases.map((c,k)=>`<button data-case="${k}" aria-pressed="${k===ci}">${mini(c)}<div class="t">${c.label}</div>${rows(c)}</button>`).join('');
+}
+buildMulti();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-case]');if(b)select(+b.dataset.case);});
+const playBtn=document.getElementById('play');
+playBtn.textContent=playing?'Pause':'Play'; playBtn.setAttribute('aria-pressed',playing);
+playBtn.onclick=()=>{playing=!playing;playBtn.textContent=playing?'Pause':'Play';playBtn.setAttribute('aria-pressed',playing);if(playing){t0=performance.now();requestAnimationFrame(loop);}else draw(1);};
+const mg=document.getElementById('mag');
+mg.oninput=()=>{mag=+mg.value;document.getElementById('magv').textContent='×'+mag;if(!playing)draw(1);};
+document.getElementById('bm').onchange=e=>{bmOn=e.target.checked;if(!playing)draw(1);};
+// load ramps 0 -> 100% (1.6 s), holds (1.8 s), releases (1.2 s), pause (0.6 s)
+function lamAt(t){t=t%5.2;const e=x=>x<.5?2*x*x:1-(-2*x+2)**2/2;
+  if(t<1.6)return e(t/1.6); if(t<3.4)return 1; if(t<4.6)return 1-e((t-3.4)/1.2); return 0;}
+function loop(now){ if(!playing)return; draw(lamAt((now-t0)/1000)); requestAnimationFrame(loop); }
+const mo=new MutationObserver(()=>{buildMulti();if(!playing)draw(1);}); mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{buildMulti();if(!playing)draw(1);});
+const ro=new ResizeObserver(()=>{if(!playing)draw(1);}); ro.observe(svg);
+select(3);
+if(playing)requestAnimationFrame(loop);else draw(1);
+}
+</script>
+</body></html>
